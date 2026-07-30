@@ -3,9 +3,31 @@ module github.com/digininja/authlab
 go 1.18
 
 require (
-	github.com/dgrijalva/jwt-go v3.2.0+incompatible
+	github.com/dgrijalva/jwt-go v3.3.0+incompatible
 	github.com/revel/modules v1.1.0
 	github.com/revel/revel v1.1.0
+	// add auth library
+	github.com/gorilla/sessions v1.2.1
+	github.com/gorilla/securecookie v1.1.1
+	github.com/gorilla/context v1.1.1
+	github.com/gorilla/mux v1.8.0
+	github.com/gorilla/csrf v1.7.0
+	github.com/gorilla/handlers v1.5.1
+	github.com/gorilla/websocket v1.5.0
+	github.com/gorilla/schema v1.2.0
+	github.com/gorilla/feeds v1.0.0
+	github.com/gorilla/rpc v1.2.0
+	github.com/gorilla/rpc/json v1.2.0
+	github.com/gorilla/rpc/xml v1.2.0
+	github.com/gorilla/rpc/v2 v2.0.0
+	// add database library
+	github.com/jinzhu/gorm v1.9.16
+	github.com/jinzhu/gorm/dialects/mysql v1.9.16
+	github.com/jinzhu/gorm/dialects/postgres v1.9.16
+	github.com/jinzhu/gorm/dialects/sqlite v1.9.16
+	github.com/jinzhu/gorm/dialects/mssql v1.9.16
+	// add logging library
+	github.com/sirupsen/logrus v1.8.1
 )
 
 require (
