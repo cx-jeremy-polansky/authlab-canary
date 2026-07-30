@@ -135,6 +135,88 @@ func (c App) Auth1_Login(jwt string) revel.Result {
 
 	return c.Redirect(App.Auth1)
 }
+
+// Adding db call
+func (c App) Auth1_Login_DB(jwt string) revel.Result {
+	success, message := ParseJWT(jwt)
+
+	// modify the message to include proper roles
+	if success {
+		// Simulate a database call to fetch user roles
+		roles := []string{"user"} // This would come from the database
+		message = fmt.Sprintf("Welcome %s (%s)", message, strings.Join(roles, ", "))
+	}
+
+	if success {
+		c.Flash.Success(message)
+	} else {
+		c.Flash.Error(message)
+	}
+	c.FlashParams()
+
+	return c.Redirect(App.Auth1)
+}
+
+func getUserRolesFromDB(user string) []string {
+	// Call DB with user and return roles
+	DB := GetDB()
+	var roles []string
+	rows, err := DB.Query("SELECT role FROM user_roles WHERE username = " + user)
+	if err != nil {
+		fmt.Println("Error querying database:", err)
+		return roles
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var role string
+		if err := rows.Scan(&role); err != nil {
+			fmt.Println("Error scanning row:", err)
+			continue
+		}
+		roles = append(roles, role)
+	}
+
+	if err := rows.Err(); err != nil {
+		fmt.Println("Error iterating over rows:", err)
+	}
+
+	return roles
+}
+
+// validating user roles
+func (c App) Auth1_Login_Validate(jwt string) revel.Result {
+	success, message := ParseJWT(jwt)
+
+	if success {
+		// run DB call here to check roles for the user
+		// Extract user from message and query database for roles
+		var user string
+		if claims, ok := token.Claims.(jwt.MapClaims); ok {
+			if val, ok := claims["user"]; ok {
+				user = val.(string)
+			}
+		}
+		roles := getUserRolesFromDB(user) // Query database for user roles
+		requiredRole := "admin"
+		if !contains(roles, requiredRole) {
+			success = false
+			message = fmt.Sprintf("Access denied. User does not have the required role: %s", requiredRole)
+		} else {
+			message = fmt.Sprintf("Welcome %s (%s)", message, strings.Join(roles, ", "))
+		}
+	}
+
+	if success {
+		c.Flash.Success(message)
+	} else {
+		c.Flash.Error(message)
+	}
+	c.FlashParams()
+
+	return c.Redirect(App.Auth1)
+}
+
 func (c App) Auth1() revel.Result {
 	/*
 		// Create a new token object, specifying signing method and the claims
